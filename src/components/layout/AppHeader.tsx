@@ -1,11 +1,14 @@
 import { useLocation } from "react-router-dom";
+import { Moon, Sun } from "lucide-react";
 import { getPageInfo } from "./PageInfo";
 import { UserMenu } from "./UserMenu";
+import { useTheme } from "../../hooks/useTheme";
 
 export function AppHeader() {
   const location = useLocation();
   const page = getPageInfo(location.pathname);
   const PageIcon = page.icon;
+  const { theme, toggleTheme } = useTheme();
 
   return (
     <header
@@ -48,6 +51,21 @@ export function AppHeader() {
             </p>
           </div>
         </div>
+
+        <button
+          type="button"
+          onClick={toggleTheme}
+          aria-label={`Ativar modo ${theme === "light" ? "escuro" : "claro"}`}
+          aria-pressed={theme === "dark"}
+          title={`Ativar modo ${theme === "light" ? "escuro" : "claro"}`}
+          className="grid h-9 w-9 shrink-0 place-items-center rounded-xl text-neutral-600 transition-colors hover:bg-neutral-100 active:bg-neutral-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-400"
+        >
+          {theme === "light" ? (
+            <Moon className="h-4 w-4" aria-hidden="true" />
+          ) : (
+            <Sun className="h-4 w-4" aria-hidden="true" />
+          )}
+        </button>
 
         {/* ── Perfil (sempre à direita) ───────────────── */}
         <UserMenu />

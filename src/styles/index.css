@@ -92,9 +92,96 @@
     overscroll-behavior-y: none;
     -webkit-tap-highlight-color: transparent;
   }
+  [data-theme="dark"] {
+    color-scheme: dark;
+    --color-white: #1f2937;
+    --color-neutral-50: #111827;
+    --color-neutral-100: #1f2937;
+    --color-neutral-200: #374151;
+    --color-neutral-300: #4b5563;
+    --color-neutral-400: #9ca3af;
+    --color-neutral-500: #a1a1aa;
+    --color-neutral-600: #d1d5db;
+    --color-neutral-700: #e5e7eb;
+    --color-neutral-800: #f3f4f6;
+    --color-neutral-900: #f9fafb;
+
+    --color-primary-50: #17263d;
+    --color-primary-100: #1d304d;
+    --color-primary-200: #28446b;
+    --color-primary-300: #43638e;
+    --color-primary-400: #7090b8;
+    --color-primary-500: #8db4e8;
+    --color-primary-600: #a6c8f5;
+    --color-primary-700: #c3dcff;
+    --color-primary-800: #dbeafe;
+    --color-primary-900: #eff6ff;
+
+    --color-secondary-50: #29213d;
+    --color-secondary-100: #392b57;
+    --color-secondary-200: #503c78;
+    --color-secondary-300: #7259a3;
+    --color-secondary-400: #9a82c7;
+    --color-secondary-500: #b6a2e3;
+    --color-secondary-600: #cbbcf0;
+    --color-secondary-700: #e4dcfa;
+
+    --color-accent-50: #3a281c;
+    --color-accent-100: #50351f;
+    --color-accent-200: #704b2c;
+    --color-accent-300: #a66c3b;
+    --color-accent-400: #e5a56d;
+    --color-accent-500: #f5b87f;
+    --color-accent-600: #ffd0a3;
+    --color-accent-700: #ffe2c4;
+
+    --color-red-50: #3b2026;
+    --color-red-100: #54272e;
+    --color-red-300: #fca5a5;
+    --color-red-500: #f87171;
+    --color-red-600: #fca5a5;
+    --color-red-700: #fecaca;
+
+    --color-amber-50: #3b2e16;
+    --color-amber-100: #55401a;
+    --color-amber-200: #70551c;
+    --color-amber-600: #fcd34d;
+    --color-amber-800: #fde68a;
+    --color-amber-900: #fef3c7;
+
+    --color-emerald-50: #15372f;
+    --color-emerald-100: #1a4b3e;
+    --color-emerald-500: #047857;
+    --color-emerald-600: #6ee7b7;
+    --color-emerald-700: #a7f3d0;
+  }
   input,
   textarea,
   select {
     font-size: 16px;
   }
+}
+
+[data-theme="dark"] .text-white {
+  color: #fff;
+}
+
+[data-theme="dark"] [class~="text-white/50"] {
+  color: rgb(255 255 255 / 50%);
+}
+
+[data-theme="dark"] [class~="text-white/70"] {
+  color: rgb(255 255 255 / 70%);
+}
+
+[data-theme="dark"] [class~="text-white/75"] {
+  color: rgb(255 255 255 / 75%);
+}
+
+[data-theme="dark"] .bg-red-600 {
+  background-color: #b91c1c;
+}
+
+[data-theme="dark"] .auth-shell {
+  background-image: linear-gradient(to bottom right, #1e3558, #30294b, #17243b);
 }
