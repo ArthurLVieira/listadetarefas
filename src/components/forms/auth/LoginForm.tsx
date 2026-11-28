@@ -8,15 +8,19 @@ import { Alert } from "@/components/ui/Alert";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
 import { GoogleButton } from "@/components/ui/GoogleButton";
+import { PasswordResetForm } from "./PasswordResetForm";
 import { Link } from "react-router-dom";
 
 export function LoginForm() {
   const { login } = useAuth();
   const [formError, setFormError] = useState<string | null>(null);
+  const [isRecoveringPassword, setIsRecoveringPassword] = useState(false);
+  const [recoveryEmail, setRecoveryEmail] = useState("");
 
   const {
     register,
     handleSubmit,
+    getValues,
     formState: { errors, isSubmitting },
   } = useForm<LoginFormData>({
     resolver: zodResolver(loginSchema),
@@ -35,6 +39,15 @@ export function LoginForm() {
       );
     }
   };
+
+  if (isRecoveringPassword) {
+    return (
+      <PasswordResetForm
+        initialEmail={recoveryEmail}
+        onBack={() => setIsRecoveringPassword(false)}
+      />
+    );
+  }
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
@@ -57,6 +70,19 @@ export function LoginForm() {
         error={errors.password?.message}
         {...register("password")}
       />
+
+      <div className="-mt-2 text-right">
+        <button
+          type="button"
+          onClick={() => {
+            setRecoveryEmail(getValues("email"));
+            setIsRecoveringPassword(true);
+          }}
+          className="text-sm font-medium text-primary-600 hover:text-primary-700"
+        >
+          Esqueceu sua senha?
+        </button>
+      </div>
 
       <label className="flex items-center gap-2 text-sm text-neutral-600 select-none pt-1">
         <input
