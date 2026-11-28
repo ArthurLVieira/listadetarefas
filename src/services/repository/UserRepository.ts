@@ -1,6 +1,11 @@
 import type { AxiosInstance } from "axios";
 import type { RawUser } from "@/models/User";
-import type { ChangePasswordRequest, UpdateProfileRequest } from "@/types/api";
+import type {
+  ChangePasswordRequest,
+  PasswordResetConfirmRequest,
+  PasswordResetRequest,
+  UpdateProfileRequest,
+} from "@/types/api";
 import { BaseRepository } from "./BaseRepository";
 
 export class UserRepository extends BaseRepository {
@@ -18,5 +23,19 @@ export class UserRepository extends BaseRepository {
 
   changePassword(payload: ChangePasswordRequest): Promise<void> {
     return this.put<void, ChangePasswordRequest>("/me/password", payload);
+  }
+
+  requestPasswordReset(payload: PasswordResetRequest): Promise<void> {
+    return this.post<void, PasswordResetRequest>(
+      "/password-reset/request",
+      payload,
+    );
+  }
+
+  confirmPasswordReset(payload: PasswordResetConfirmRequest): Promise<void> {
+    return this.post<void, PasswordResetConfirmRequest>(
+      "/password-reset/confirm",
+      payload,
+    );
   }
 }

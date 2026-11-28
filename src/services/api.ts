@@ -23,11 +23,13 @@ export const api = axios.create({
 
 api.interceptors.request.use(async (config) => {
   const url = config.url ?? "";
+  const isPasswordResetRoute = url.startsWith("/users/password-reset/");
 
   const isPublic =
     url.startsWith("/auth/login") ||
     url.startsWith("/auth/register") ||
-    url.startsWith("/auth/refresh");
+    url.startsWith("/auth/refresh") ||
+    isPasswordResetRoute;
 
   if (healthService.isOffline() && !isPublic) {
     throw new ApiError({
@@ -87,10 +89,12 @@ api.interceptors.response.use(
     const original = error.response?.config as RetryableConfig | undefined;
     const status = error.response?.status;
     const url = original?.url ?? "";
+    const isPasswordResetRoute = url.startsWith("/users/password-reset/");
     const isAuthRoute =
       url.includes("/auth/login") ||
       url.includes("/auth/refresh") ||
-      url.includes("/auth/register");
+      url.includes("/auth/register") ||
+      isPasswordResetRoute;
 
     const isNetworkError = !error.response;
     const isTimeout =
