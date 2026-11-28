@@ -60,14 +60,14 @@ export function ChangePasswordSheet({ onClose }: Props) {
         {error && <Alert message={error} />}
         <Input
           label="Senha atual"
-          type="password"
+          variant="password"
           autoComplete="current-password"
           error={errors.currentPassword?.message}
           {...register("currentPassword")}
         />
         <Input
           label="Nova senha"
-          type="password"
+          variant="password"
           autoComplete="new-password"
           hint="Use pelo menos 8 caracteres."
           error={errors.newPassword?.message}
@@ -75,7 +75,7 @@ export function ChangePasswordSheet({ onClose }: Props) {
         />
         <Input
           label="Confirmar nova senha"
-          type="password"
+          variant="password"
           autoComplete="new-password"
           error={errors.confirmPassword?.message}
           {...register("confirmPassword")}

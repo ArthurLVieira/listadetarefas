@@ -59,7 +59,7 @@ export function RegisterForm() {
 
       <Input
         label="Senha"
-        type="password"
+        variant="password"
         placeholder="Mínimo 8 caracteres"
         autoComplete="new-password"
         error={errors.password?.message}

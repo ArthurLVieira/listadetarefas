@@ -163,7 +163,7 @@ export function PasswordResetForm({ initialEmail, onBack }: Props) {
       />
       <Input
         label="Nova senha"
-        type="password"
+        variant="password"
         autoComplete="new-password"
         placeholder="Mínimo 8 caracteres"
         error={confirmErrors.newPassword?.message}

@@ -64,7 +64,7 @@ export function LoginForm() {
 
       <Input
         label="Senha"
-        type="password"
+        variant="password"
         placeholder="Sua senha"
         autoComplete="current-password"
         error={errors.password?.message}
