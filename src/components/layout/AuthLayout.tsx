@@ -9,7 +9,7 @@ interface Props {
 
 export function AuthLayout({ title, subtitle, children }: Props) {
   return (
-    <div className="relative min-h-[100dvh] flex bg-gradient-to-br from-primary-700 via-secondary-700 to-primary-900 overflow-hidden">
+    <div className="auth-shell relative min-h-[100dvh] flex bg-gradient-to-br from-primary-700 via-secondary-700 to-primary-900 overflow-hidden">
       <div
         aria-hidden
         className="pointer-events-none absolute -top-32 -right-32 h-80 w-80 rounded-full bg-accent-400/20 blur-3xl"
