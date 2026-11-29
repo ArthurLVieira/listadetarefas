@@ -29,6 +29,7 @@ api.interceptors.request.use(async (config) => {
     url.startsWith("/auth/login") ||
     url.startsWith("/auth/register") ||
     url.startsWith("/auth/refresh") ||
+    url.startsWith("/auth/logout") ||
     isPasswordResetRoute;
 
   if (healthService.isOffline() && !isPublic) {
@@ -38,20 +39,6 @@ api.interceptors.request.use(async (config) => {
       errors: [],
       code: "API_OFFLINE",
     });
-  }
-
-  if (
-    !isPublic &&
-    tokenManagerInstance.isAuthenticated() &&
-    tokenManagerInstance.isExpiringSoon()
-  ) {
-    try {
-      const newToken = await tokenManagerInstance.refreshToken();
-      config.headers.Authorization = `Bearer ${newToken}`;
-      return config;
-    } catch {
-      /* deixa o response interceptor tratar */
-    }
   }
 
   const token = tokenManagerInstance.getAccessToken();
@@ -94,6 +81,7 @@ api.interceptors.response.use(
       url.includes("/auth/login") ||
       url.includes("/auth/refresh") ||
       url.includes("/auth/register") ||
+      url.includes("/auth/logout") ||
       isPasswordResetRoute;
 
     const isNetworkError = !error.response;

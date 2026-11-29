@@ -10,7 +10,10 @@ export const REFRESH_TOKEN_KEY = "@listadetarefas:refreshToken";
 export const EXPIRES_KEY = "@listadetarefas:expiresAt";
 export const USER_KEY = "@listadetarefas:user";
 
-export type TokenEvent = "session:refreshd" | "session:expired";
+export type TokenEvent =
+  | "session:refreshd"
+  | "session:warning"
+  | "session:expired";
 
 interface TokenState {
   accessToken: string | null;
@@ -28,9 +31,11 @@ interface JwtPayload {
 }
 
 class tokenManager {
+  private static readonly SESSION_WARNING_MS = 60_000;
   private state: TokenState | null = null;
   private refreshPromise: Promise<string> | null = null;
-  private refreshTimer: ReturnType<typeof setTimeout> | null = null;
+  private warningTimer: ReturnType<typeof setTimeout> | null = null;
+  private expiryTimer: ReturnType<typeof setTimeout> | null = null;
   private listeners: Set<(event: TokenEvent) => void> = new Set();
   private baseUrl = env.apiUrl;
 
@@ -63,12 +68,15 @@ class tokenManager {
         : tokenUser;
 
     this.state = { accessToken, refreshToken, expiresAt, user };
-    this.scheduleRefresh();
+    this.scheduleSessionTimers();
   }
 
   setSession(session: AuthResponse, remember: boolean): void {
     const user = this.decodeUserFromToken(session.accessToken);
     if (!user) throw new Error("Token de acesso inválido");
+    if (!Number.isFinite(session.expiresIn) || session.expiresIn <= 0) {
+      throw new Error("Tempo de expiração da sessão inválido");
+    }
 
     Storage.setRemenbered(remember);
 
@@ -86,14 +94,13 @@ class tokenManager {
     Storage.set(EXPIRES_KEY, expiresAt);
     Storage.set(USER_KEY, user);
 
-    this.cancelRefreshTimer();
-    this.scheduleRefresh();
+    this.scheduleSessionTimers();
   }
 
   clearSession(): void {
     this.state = null;
     Storage.clearAuth();
-    this.cancelRefreshTimer();
+    this.cancelSessionTimers();
   }
 
   getAccessToken(): string | null {
@@ -151,6 +158,7 @@ class tokenManager {
       {
         refreshToken,
       },
+      { timeout: 15_000 },
     );
 
     this.setSession(data, Storage.isRemenbered());
@@ -159,19 +167,14 @@ class tokenManager {
     return data.accessToken;
   }
 
-  private async refreshOrExpire(): Promise<void> {
-    try {
-      await this.refreshToken();
-    } catch {
-      this.clearSession();
-      this.notifyListeners("session:expired");
+  private cancelSessionTimers(): void {
+    if (this.warningTimer) {
+      clearTimeout(this.warningTimer);
+      this.warningTimer = null;
     }
-  }
-
-  private cancelRefreshTimer(): void {
-    if (this.refreshTimer) {
-      clearTimeout(this.refreshTimer);
-      this.refreshTimer = null;
+    if (this.expiryTimer) {
+      clearTimeout(this.expiryTimer);
+      this.expiryTimer = null;
     }
   }
 
@@ -208,23 +211,39 @@ class tokenManager {
     return this.state.expiresAt - Date.now();
   }
 
-  private scheduleRefresh(): void {
-    this.cancelRefreshTimer();
+  getExpiresAt(): number | null {
+    return this.state?.expiresAt ?? null;
+  }
+
+  private scheduleSessionTimers(): void {
+    this.cancelSessionTimers();
 
     if (!this.state || !this.state.expiresAt) {
       return;
     }
 
-    const remainingTime = this.state.expiresAt - Date.now();
+    const expiresAt = this.state.expiresAt;
+    const remainingTime = expiresAt - Date.now();
     if (remainingTime <= 0) {
-      this.refreshOrExpire();
+      this.expireSession();
       return;
     }
 
-    const delay = Math.max(remainingTime - 10_000, 0);
-    this.refreshTimer = setTimeout(() => {
-      void this.refreshOrExpire();
-    }, delay);
+    this.warningTimer = setTimeout(() => {
+      if (this.state?.expiresAt === expiresAt) {
+        this.notifyListeners("session:warning");
+      }
+    }, Math.max(remainingTime - tokenManager.SESSION_WARNING_MS, 0));
+
+    this.expiryTimer = setTimeout(() => {
+      if (this.state?.expiresAt === expiresAt) this.expireSession();
+    }, remainingTime);
+  }
+
+  private expireSession(): void {
+    if (!this.state) return;
+    this.clearSession();
+    this.notifyListeners("session:expired");
   }
 
   decodeUserFromToken(token: string): RawUser | null {

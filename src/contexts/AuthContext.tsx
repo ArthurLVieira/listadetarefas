@@ -11,6 +11,7 @@ import type { AuthResponse, LoginRequest, RegisterRequest } from "../types/api";
 import { tokenManagerInstance } from "../services/auth/tokenManager";
 import { authRepository } from "../services/api";
 import { ApiError } from "@/services/api-error";
+import { SessionRenewalDialog } from "@/components/auth/SessionRenewalDialog";
 
 const OAUTH2_REMEMBER_KEY = "oauth2:remember";
 
@@ -40,6 +41,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     tokenManagerInstance.getUser(),
   );
   const [isLoading, setIsLoading] = useState(true);
+  const [showSessionWarning, setShowSessionWarning] = useState(() =>
+    tokenManagerInstance.isExpiringSoon(60_000),
+  );
 
   const sync = useCallback(() => setUser(tokenManagerInstance.getUser()), []);
   const updateUser = useCallback((updatedUser: RawUser) => {
@@ -55,8 +59,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     return tokenManagerInstance.on((event) => {
-      if (event === "session:refreshd") sync();
-      if (event === "session:expired") setUser(null);
+      if (event === "session:refreshd") {
+        sync();
+        setShowSessionWarning(false);
+      }
+      if (event === "session:warning") setShowSessionWarning(true);
+      if (event === "session:expired") {
+        setShowSessionWarning(false);
+        setUser(null);
+      }
     });
   }, [sync]);
 
@@ -123,14 +134,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logout = useCallback(async () => {
     const refreshToken = tokenManagerInstance.getRefreshToken();
-
-    if (refreshToken) {
-      try {
-        await authRepository.logout(refreshToken);
-      } catch {}
+    try {
+      if (refreshToken) await authRepository.logout(refreshToken);
+    } finally {
       tokenManagerInstance.clearSession();
+      setShowSessionWarning(false);
       setUser(null);
     }
+  }, []);
+
+  const renewSession = useCallback(async () => {
+    await tokenManagerInstance.refreshToken();
   }, []);
 
   const value = useMemo<AuthContextValue>(
@@ -157,5 +171,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     ],
   );
 
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  return (
+    <AuthContext.Provider value={value}>
+      {children}
+      <SessionRenewalDialog
+        key={tokenManagerInstance.getExpiresAt() ?? "closed"}
+        open={showSessionWarning}
+        onRenew={renewSession}
+      />
+    </AuthContext.Provider>
+  );
 }
