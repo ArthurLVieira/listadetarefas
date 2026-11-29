@@ -14,6 +14,10 @@ export class TaskRepository extends BaseRepository {
     return this.get<Task[]>("", params);
   }
 
+  findByCategories(categoryIds: number[]): Promise<Task[]> {
+    return this.post<Task[], number[]>("/categories", categoryIds);
+  }
+
   findById(id: number): Promise<Task> {
     return this.get<Task>(`/${id}`);
   }

@@ -83,7 +83,7 @@ export function TaskItem({ task, onToggle, onEdit, onDelete }: Props) {
               className="h-1.5 w-1.5 rounded-full shrink-0"
               style={{ backgroundColor: task.priority.color }}
             />
-            {priorityLabel(task.priority.name)}
+            {priorityLabel(task.priority.priority)}
           </span>
 
           {task.category && (
