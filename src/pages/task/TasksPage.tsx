@@ -1,9 +1,8 @@
 import { TaskEmpty } from "@/components/task/TaskEmpty";
-import { TaskCategoryFilter } from "@/components/task/TaskCategoryFilter";
-import { TaskFilterBar } from "@/components/task/TaskFilterBar";
 import { TaskFormSheet } from "@/components/task/TaskFormSheet";
 import { TaskGroup } from "@/components/task/TaskGroup";
 import { TaskItem } from "@/components/task/TaskItem";
+import { TaskSearchFilter } from "@/components/task/TaskSearchFilter";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
@@ -19,7 +18,7 @@ import {
   RefreshCw,
   RotateCcw,
 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 interface Toast {
   message: string;
@@ -35,6 +34,8 @@ export function TasksPage() {
     setFilter,
     categoryFilter,
     setCategoryFilter,
+    titleFilter,
+    setTitleFilter,
     refetch,
     create,
     update,
@@ -49,6 +50,15 @@ export function TasksPage() {
   const [deleteLoading, setDeleteLoading] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [toast, setToast] = useState<Toast | null>(null);
+  const [searchText, setSearchText] = useState(titleFilter);
+
+  useEffect(() => {
+    const timeout = window.setTimeout(
+      () => setTitleFilter(searchText.trim()),
+      300,
+    );
+    return () => window.clearTimeout(timeout);
+  }, [searchText, setTitleFilter]);
 
   const showToast = (message: string, tone: Toast["tone"] = "success") => {
     setToast({ message, tone });
@@ -144,8 +154,6 @@ export function TasksPage() {
     <div className="max-w-2xl mx-auto px-4 lg:px-8 py-5 lg:py-6 space-y-4">
       {/* Toolbar */}
       <div className="flex items-center justify-between gap-3 flex-wrap">
-        <TaskFilterBar value={filter} onChange={setFilter} />
-
         <div className="flex items-center gap-1.5">
           {error && (
             <Button
@@ -167,10 +175,14 @@ export function TasksPage() {
         </div>
       </div>
 
-      <TaskCategoryFilter
+      <TaskSearchFilter
+        search={searchText}
+        onSearchChange={setSearchText}
+        filter={filter}
+        onFilterChange={setFilter}
         categories={categories}
-        selectedIds={categoryFilter}
-        onChange={setCategoryFilter}
+        selectedCategoryIds={categoryFilter}
+        onCategoryChange={setCategoryFilter}
       />
 
       {error && <Alert message={error} />}

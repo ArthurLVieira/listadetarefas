@@ -73,6 +73,12 @@ export interface TaskCreateRequest {
   categoryId?: number | null;
 }
 
+export interface TaskSearchParams {
+  categoryIds?: number[];
+  title?: string;
+  complet?: boolean;
+}
+
 export type TaskUpdateRequest = TaskCreateRequest;
 
 export type TaskFilter = "all" | "open" | "completed";
