@@ -50,27 +50,37 @@ export function CategoryProvider({ children }: { children: ReactNode }) {
 
   const itemsRef = useRef<Category[]>([]);
   itemsRef.current = state.items;
+  const fetchRequestRef = useRef(0);
 
   const fetchAll = useCallback(async () => {
+    const requestId = ++fetchRequestRef.current;
     setState((s) => ({ ...s, loading: true, error: null }));
     try {
       const items = await categoryRepository.findAll();
-      setState({ items, loading: false, error: null });
+      if (requestId === fetchRequestRef.current) {
+        setState({ items, loading: false, error: null });
+      }
     } catch (err) {
-      const message =
-        err instanceof ApiError
-          ? err.firstErrorMessage()
-          : "Erro ao carregar categorias";
-      setState((s) => ({ ...s, loading: false, error: message }));
+      if (requestId === fetchRequestRef.current) {
+        const message =
+          err instanceof ApiError
+            ? err.firstErrorMessage()
+            : "Erro ao carregar categorias";
+        setState((s) => ({ ...s, loading: false, error: message }));
+      }
     }
   }, []);
 
   useEffect(() => {
     if (!isAuthenticated) {
-      setState((prev) => ({ ...prev, items: [], loading: false }));
+      fetchRequestRef.current += 1;
       return;
     }
-  }, []);
+    void fetchAll();
+    return () => {
+      fetchRequestRef.current += 1;
+    };
+  }, [fetchAll, isAuthenticated]);
 
   const fetchId = useCallback(async (id: number): Promise<Category | null> => {
     try {
@@ -95,10 +105,6 @@ export function CategoryProvider({ children }: { children: ReactNode }) {
       return null;
     }
   }, []);
-
-  useEffect(() => {
-    void fetchAll();
-  }, [fetchAll]);
 
   const create = useCallback(
     async (payload: CategoryRequest): Promise<Category> => {
@@ -137,11 +143,11 @@ export function CategoryProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<CategoryContextValue>(
     () => ({
-      items: state.items,
-      loading: state.loading,
-      error: state.error,
+      items: isAuthenticated ? state.items : [],
+      loading: isAuthenticated && state.loading,
+      error: isAuthenticated ? state.error : null,
 
-      limitReached: state.items.length >= MAX_CATEGORIES,
+      limitReached: isAuthenticated && state.items.length >= MAX_CATEGORIES,
       maxCategories: MAX_CATEGORIES,
 
       fetchAll,
@@ -156,6 +162,7 @@ export function CategoryProvider({ children }: { children: ReactNode }) {
       state.items,
       state.loading,
       state.error,
+      isAuthenticated,
       fetchAll,
       fetchId,
       create,
