@@ -38,8 +38,13 @@ export function UserMenu() {
 
   const handleLogout = async () => {
     setOpen(false);
-    await logout();
-    navigate("/login", { replace: true });
+    try {
+      await logout();
+    } catch (error) {
+      console.error("Não foi possível invalidar a sessão no servidor.", error);
+    } finally {
+      navigate("/login", { replace: true });
+    }
   };
 
   return (

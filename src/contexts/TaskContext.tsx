@@ -83,11 +83,11 @@ export function TaskProvider({ children }: { children: ReactNode }) {
       fetchRequestRef.current += 1;
       setItems([]);
       setLoading(false);
-      setCategoryFilter([]);
+      if (categoryFilter.length > 0) setCategoryFilter([]);
       return;
     }
     void fetchAll();
-  }, [fetchAll, isAuthenticated]);
+  }, [categoryFilter, fetchAll, isAuthenticated]);
 
   const create = useCallback(
     async (payload: TaskCreateRequest): Promise<Task> => {

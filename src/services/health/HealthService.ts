@@ -105,13 +105,9 @@ class HealthService {
     this.setStatus("checking");
 
     try {
-      const token = tokenManagerInstance.isExpiringSoon()
-        ? await tokenManagerInstance.refreshToken()
-        : accessToken;
-
       await axios.get(this.opts.healthPath, {
         baseURL: env.apiUrl,
-        headers: { Authorization: `Bearer ${token}` },
+        headers: { Authorization: `Bearer ${accessToken}` },
         timeout: this.opts.pingTimeoutMs,
       });
       this.consecutiveFailures = 0;

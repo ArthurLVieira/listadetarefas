@@ -25,7 +25,9 @@ export class AuthRepository extends BaseRepository {
   }
 
   public async logout(refreshToken: string): Promise<void> {
-    await this.post("/logout", { refreshToken });
+    await this.post<unknown, { refreshToken: string }>("/logout", {
+      refreshToken,
+    });
   }
 
   startGoogleLogin(): void {
