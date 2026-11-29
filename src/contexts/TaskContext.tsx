@@ -36,6 +36,9 @@ export interface TaskContextValue {
   categoryFilter: number[];
   setCategoryFilter: (categoryIds: number[]) => void;
 
+  titleFilter: string;
+  setTitleFilter: (title: string) => void;
+
   filteredItems: Task[];
 }
 
@@ -49,6 +52,7 @@ export function TaskProvider({ children }: { children: ReactNode }) {
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState<TaskFilter>("all");
   const [categoryFilter, setCategoryFilter] = useState<number[]>([]);
+  const [titleFilter, setTitleFilter] = useState("");
   const { isAuthenticated } = useAuth();
 
   const itemsRef = useRef<Task[]>([]);
@@ -60,10 +64,12 @@ export function TaskProvider({ children }: { children: ReactNode }) {
     setLoading(true);
     setError(null);
     try {
-      const tasks =
-        categoryFilter.length === 0
-          ? await taskRepository.findAll()
-          : await taskRepository.findByCategories(categoryFilter);
+      const tasks = await taskRepository.findAll({
+        categoryIds: categoryFilter.length > 0 ? categoryFilter : undefined,
+        title: titleFilter.trim() || undefined,
+        complet:
+          filter === "all" ? undefined : filter === "completed",
+      });
       if (requestId === fetchRequestRef.current) setItems(tasks);
     } catch (err) {
       if (requestId === fetchRequestRef.current) {
@@ -76,7 +82,7 @@ export function TaskProvider({ children }: { children: ReactNode }) {
     } finally {
       if (requestId === fetchRequestRef.current) setLoading(false);
     }
-  }, [categoryFilter]);
+  }, [categoryFilter, filter, titleFilter]);
 
   useEffect(() => {
     if (!isAuthenticated) {
@@ -182,6 +188,8 @@ export function TaskProvider({ children }: { children: ReactNode }) {
       setFilter,
       categoryFilter,
       setCategoryFilter,
+      titleFilter,
+      setTitleFilter,
       filteredItems,
     }),
     [
@@ -196,6 +204,7 @@ export function TaskProvider({ children }: { children: ReactNode }) {
       filter,
       filteredItems,
       categoryFilter,
+      titleFilter,
     ],
   );
 

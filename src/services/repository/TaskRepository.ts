@@ -1,21 +1,22 @@
-import type { AxiosInstance, AxiosRequestConfig } from "axios";
+import type { AxiosInstance } from "axios";
 import { BaseRepository } from "./BaseRepository";
 import { Task } from "@/models/Task";
-import type { TaskCreateRequest, TaskUpdateRequest } from "@/types/api";
+import type {
+  TaskCreateRequest,
+  TaskSearchParams,
+  TaskUpdateRequest,
+} from "@/types/api";
 
 export class TaskRepository extends BaseRepository {
   constructor(http: AxiosInstance) {
     super(http, "/tasks");
   }
 
-  findAll(completed?: boolean | null): Promise<Task[]> {
-    const params: AxiosRequestConfig | undefined =
-      typeof completed === "boolean" ? { params: { completed } } : undefined;
-    return this.get<Task[]>("", params);
-  }
-
-  findByCategories(categoryIds: number[]): Promise<Task[]> {
-    return this.post<Task[], number[]>("/categories", categoryIds);
+  findAll(params: TaskSearchParams = {}): Promise<Task[]> {
+    return this.get<Task[]>("", {
+      params,
+      paramsSerializer: { indexes: null },
+    });
   }
 
   findById(id: number): Promise<Task> {

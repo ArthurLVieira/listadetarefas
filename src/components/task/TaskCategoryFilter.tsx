@@ -20,7 +20,7 @@ export function TaskCategoryFilter({
   };
 
   return (
-    <section className="space-y-2 rounded-2xl border border-neutral-100 bg-white p-3">
+    <div className="space-y-2">
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-xs font-semibold text-neutral-600">
           Filtrar por categoria
@@ -75,6 +75,6 @@ export function TaskCategoryFilter({
           Nenhuma categoria disponível
         </p>
       )}
-    </section>
+    </div>
   );
 }
