@@ -1,4 +1,5 @@
 import { TaskEmpty } from "@/components/task/TaskEmpty";
+import { TaskCategoryFilter } from "@/components/task/TaskCategoryFilter";
 import { TaskFilterBar } from "@/components/task/TaskFilterBar";
 import { TaskFormSheet } from "@/components/task/TaskFormSheet";
 import { TaskGroup } from "@/components/task/TaskGroup";
@@ -6,6 +7,7 @@ import { TaskItem } from "@/components/task/TaskItem";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { useCategory } from "@/hooks/useCategories";
 import { useTasks } from "@/hooks/useTask";
 import type { Task } from "@/models/Task";
 import type { TaskFormData } from "@/schemas/task.schema";
@@ -31,12 +33,15 @@ export function TasksPage() {
     filteredItems,
     filter,
     setFilter,
+    categoryFilter,
+    setCategoryFilter,
     refetch,
     create,
     update,
     setCompletion,
     remove,
   } = useTasks();
+  const { items: categories } = useCategory();
 
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Task | null>(null);
@@ -131,7 +136,9 @@ export function TasksPage() {
       ? "Nenhuma tarefa concluída"
       : filter === "open"
         ? "Nada em aberto 🎉"
-        : undefined;
+        : categoryFilter.length > 0
+          ? "Nenhuma tarefa nestas categorias"
+          : undefined;
 
   return (
     <div className="max-w-2xl mx-auto px-4 lg:px-8 py-5 lg:py-6 space-y-4">
@@ -159,6 +166,12 @@ export function TasksPage() {
           </Button>
         </div>
       </div>
+
+      <TaskCategoryFilter
+        categories={categories}
+        selectedIds={categoryFilter}
+        onChange={setCategoryFilter}
+      />
 
       {error && <Alert message={error} />}
 

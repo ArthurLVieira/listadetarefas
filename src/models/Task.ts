@@ -4,7 +4,7 @@ import type { PriorityName } from "./Priority";
 
 export interface TaskPriority {
   id: number;
-  name: PriorityName;
+  priority: PriorityName;
   color: string;
 }
 

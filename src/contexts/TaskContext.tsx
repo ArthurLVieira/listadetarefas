@@ -33,6 +33,9 @@ export interface TaskContextValue {
   filter: TaskFilter;
   setFilter: (f: TaskFilter) => void;
 
+  categoryFilter: number[];
+  setCategoryFilter: (categoryIds: number[]) => void;
+
   filteredItems: Task[];
 }
 
@@ -45,56 +48,81 @@ export function TaskProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState<TaskFilter>("all");
+  const [categoryFilter, setCategoryFilter] = useState<number[]>([]);
   const { isAuthenticated } = useAuth();
 
   const itemsRef = useRef<Task[]>([]);
   itemsRef.current = items;
+  const fetchRequestRef = useRef(0);
 
   const fetchAll = useCallback(async () => {
+    const requestId = ++fetchRequestRef.current;
     setLoading(true);
     setError(null);
     try {
-      setItems(await taskRepository.findAll());
+      const tasks =
+        categoryFilter.length === 0
+          ? await taskRepository.findAll()
+          : await taskRepository.findByCategories(categoryFilter);
+      if (requestId === fetchRequestRef.current) setItems(tasks);
     } catch (err) {
-      setError(
-        err instanceof ApiError ? err.firstErrorMessage() : "Erro ao carregar",
-      );
+      if (requestId === fetchRequestRef.current) {
+        setError(
+          err instanceof ApiError
+            ? err.firstErrorMessage()
+            : "Erro ao carregar",
+        );
+      }
     } finally {
-      setLoading(false);
+      if (requestId === fetchRequestRef.current) setLoading(false);
     }
-  }, []);
+  }, [categoryFilter]);
 
   useEffect(() => {
     if (!isAuthenticated) {
+      fetchRequestRef.current += 1;
       setItems([]);
       setLoading(false);
+      setCategoryFilter([]);
       return;
     }
     void fetchAll();
   }, [fetchAll, isAuthenticated]);
 
-  useEffect(() => {
-    void fetchAll();
-  }, [fetchAll]);
-
   const create = useCallback(
     async (payload: TaskCreateRequest): Promise<Task> => {
       const created = await taskRepository.insert(payload);
-      setItems((prev) => [...prev, created].sort(byPosition));
+      setItems((prev) =>
+        (
+          categoryFilter.length === 0 ||
+          (created.category !== null &&
+            categoryFilter.includes(created.category.id))
+            ? [...prev, created]
+            : prev
+        ).sort(byPosition),
+      );
       return created;
     },
-    [],
+    [categoryFilter],
   );
 
   const update = useCallback(
     async (id: number, payload: TaskUpdateRequest): Promise<Task> => {
       const updated = await taskRepository.update(id, payload);
       setItems((prev) =>
-        prev.map((t) => (t.id === id ? updated : t)).sort(byPosition),
+        prev
+          .map((t) => (t.id === id ? updated : t))
+          .filter(
+            (task) =>
+              categoryFilter.length === 0 ||
+              (task.category !== null &&
+                categoryFilter.includes(task.category.id)),
+          )
+          .sort(byPosition),
       );
       return updated;
     },
-    [],
+    [categoryFilter],
   );
 
   const setCompletion = useCallback(
@@ -152,6 +180,8 @@ export function TaskProvider({ children }: { children: ReactNode }) {
       remove,
       filter,
       setFilter,
+      categoryFilter,
+      setCategoryFilter,
       filteredItems,
     }),
     [
@@ -165,6 +195,7 @@ export function TaskProvider({ children }: { children: ReactNode }) {
       remove,
       filter,
       filteredItems,
+      categoryFilter,
     ],
   );
 
