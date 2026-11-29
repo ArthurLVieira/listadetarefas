@@ -23,6 +23,7 @@ type Step = "request" | "confirm" | "complete";
 export function PasswordResetForm({ initialEmail, onBack }: Props) {
   const [step, setStep] = useState<Step>("request");
   const [formError, setFormError] = useState<string | null>(null);
+  const [requestNotice, setRequestNotice] = useState<string | null>(null);
   const [email, setEmail] = useState(initialEmail);
 
   const {
@@ -45,15 +46,28 @@ export function PasswordResetForm({ initialEmail, onBack }: Props) {
     defaultValues: { email: initialEmail, code: "", newPassword: "" },
   });
 
+  const showConfirmStep = (requestedEmail: string) => {
+    setEmail(requestedEmail);
+    resetRequest({ email: requestedEmail });
+    resetConfirm({ email: requestedEmail, code: "", newPassword: "" });
+    setStep("confirm");
+  };
+
   const requestCode = async ({ email: requestedEmail }: PasswordResetRequestFormData) => {
     setFormError(null);
+    setRequestNotice(null);
     try {
       await userRepository.requestPasswordReset({ email: requestedEmail });
-      setEmail(requestedEmail);
-      resetRequest({ email: requestedEmail });
-      resetConfirm({ email: requestedEmail, code: "", newPassword: "" });
-      setStep("confirm");
+      showConfirmStep(requestedEmail);
     } catch (error) {
+      if (error instanceof ApiError && error.code === "TIMEOUT") {
+        setRequestNotice(
+          "A solicitação excedeu o tempo de resposta e pode ter sido processada. Verifique seu e-mail; se o código não chegar, volte e tente novamente.",
+        );
+        showConfirmStep(requestedEmail);
+        return;
+      }
+
       setFormError(
         error instanceof ApiError
           ? error.firstErrorMessage()
@@ -148,7 +162,10 @@ export function PasswordResetForm({ initialEmail, onBack }: Props) {
       </div>
       {formError && <Alert message={formError} />}
       <Alert
-        message="Se o e-mail estiver cadastrado, você receberá um código em breve."
+        message={
+          requestNotice ??
+          "Se o e-mail estiver cadastrado, você receberá um código em breve."
+        }
         variant="info"
       />
       <input type="hidden" {...registerConfirm("email")} />
@@ -178,11 +195,12 @@ export function PasswordResetForm({ initialEmail, onBack }: Props) {
         fullWidth
         onClick={() => {
           setFormError(null);
+          setRequestNotice(null);
           resetRequest({ email });
           setStep("request");
         }}
       >
-        Enviar código para outro e-mail
+        Solicitar outro código ou alterar o e-mail
       </Button>
       <Button type="button" variant="ghost" fullWidth onClick={onBack}>
         Voltar para o login
