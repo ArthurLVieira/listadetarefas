@@ -3,6 +3,7 @@ import { BaseRepository } from "./BaseRepository";
 import { Task } from "@/models/Task";
 import type {
   TaskCreateRequest,
+  TaskReorderRequest,
   TaskSearchParams,
   TaskUpdateRequest,
 } from "@/types/api";
@@ -35,6 +36,10 @@ export class TaskRepository extends BaseRepository {
     return this.patch<Task, { completed: boolean }>(`/${id}/completion`, {
       completed,
     });
+  }
+
+  reorder(payload: TaskReorderRequest): Promise<Task[]> {
+    return this.put<Task[], TaskReorderRequest>("/reorder", payload);
   }
 
   remove(id: number): Promise<Task> {

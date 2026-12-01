@@ -81,4 +81,13 @@ export interface TaskSearchParams {
 
 export type TaskUpdateRequest = TaskCreateRequest;
 
+export interface TaskReorderItem {
+  id: number;
+  position: number;
+}
+
+export interface TaskReorderRequest {
+  items: TaskReorderItem[];
+}
+
 export type TaskFilter = "all" | "open" | "completed";
