@@ -5,6 +5,7 @@ import { ApiError } from "@/services/api-error";
 import type {
   TaskCreateRequest,
   TaskFilter,
+  TaskReorderRequest,
   TaskUpdateRequest,
 } from "@/types/api";
 import {
@@ -28,6 +29,7 @@ export interface TaskContextValue {
   create: (payload: TaskCreateRequest) => Promise<Task>;
   update: (id: number, payload: TaskUpdateRequest) => Promise<Task>;
   setCompletion: (id: number, completed: boolean) => Promise<Task>;
+  reorder: (payload: TaskReorderRequest) => Promise<Task[]>;
   remove: (id: number) => Promise<void>;
 
   filter: TaskFilter;
@@ -166,6 +168,20 @@ export function TaskProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  const reorder = useCallback(
+    async (payload: TaskReorderRequest): Promise<Task[]> => {
+      const reordered = await taskRepository.reorder(payload);
+      setItems((previous) => {
+        const reorderedById = new Map(reordered.map((task) => [task.id, task]));
+        return previous
+          .map((task) => reorderedById.get(task.id) ?? task)
+          .sort(byPosition);
+      });
+      return reordered;
+    },
+    [],
+  );
+
   const filteredItems = useMemo(() => {
     if (filter === "open") return items.filter((t) => !t.completed);
     if (filter === "completed") return items.filter((t) => t.completed);
@@ -183,6 +199,7 @@ export function TaskProvider({ children }: { children: ReactNode }) {
       create,
       update,
       setCompletion,
+      reorder,
       remove,
       filter,
       setFilter,
@@ -200,6 +217,7 @@ export function TaskProvider({ children }: { children: ReactNode }) {
       create,
       update,
       setCompletion,
+      reorder,
       remove,
       filter,
       filteredItems,
