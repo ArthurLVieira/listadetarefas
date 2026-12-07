@@ -15,6 +15,8 @@ import { PriorityPicker } from "../priority/PriorityPicker";
 import { CategoryPicker } from "../categories/CategoryPicker";
 import { Trash2 } from "lucide-react";
 import clsx from "clsx";
+import { useTags } from "@/hooks/useTags";
+import { TagPicker } from "@/components/tags/TagPicker";
 
 interface Props {
   open: boolean;
@@ -34,6 +36,7 @@ export function TaskFormSheet({
   const [formError, setFormError] = useState<string | null>(null);
   const isEditing = !!initial;
   const { items: priorities } = usePriority();
+  const { items: tags } = useTags();
 
   const {
     register,
@@ -49,6 +52,7 @@ export function TaskFormSheet({
       dueDate: "",
       priorityId: 0,
       categoryId: null,
+      tagIds: [],
     },
   });
 
@@ -66,6 +70,7 @@ export function TaskFormSheet({
         priorities[0]?.id ??
         0,
       categoryId: initial?.category?.id ?? null,
+      tagIds: initial?.tags.map((tag) => tag.id) ?? [],
     });
     setFormError(null);
   }, [open, initial, reset, priorities]);
@@ -170,6 +175,13 @@ export function TaskFormSheet({
               {errors.dueDate.message}
             </p>
           )}
+        </div>
+
+        <div className="space-y-1.5">
+          <label className="block text-[13px] font-medium text-neutral-700">Tags</label>
+          <Controller control={control} name="tagIds" render={({ field }) => (
+            <TagPicker tags={tags} value={field.value} onChange={field.onChange} />
+          )} />
         </div>
 
         <div className="space-y-1.5">

@@ -65,12 +65,18 @@ export interface CategoryRequest {
   color: string | null;
 }
 
+export interface TagRequest {
+  name: string;
+  color?: string | null;
+}
+
 export interface TaskCreateRequest {
   title: string;
   description?: string | null;
   dueDate?: string | null;
   priorityId?: number | null;
   categoryId?: number | null;
+  tagIds?: number[] | null;
 }
 
 export interface TaskSearchParams {

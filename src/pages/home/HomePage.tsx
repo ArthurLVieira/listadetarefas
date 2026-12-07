@@ -72,6 +72,7 @@ export function HomePage() {
       dueDate: data.dueDate ?? null,
       priorityId: data.priorityId,
       categoryId: data.categoryId,
+      tagIds: data.tagIds,
     });
   };
 
