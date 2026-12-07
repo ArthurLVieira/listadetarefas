@@ -36,6 +36,9 @@ export interface TaskContextValue {
   categoryFilter: number[];
   setCategoryFilter: (categoryIds: number[]) => void;
 
+  tagFilter: number[];
+  setTagFilter: (tagIds: number[]) => void;
+
   titleFilter: string;
   setTitleFilter: (title: string) => void;
 
@@ -52,6 +55,7 @@ export function TaskProvider({ children }: { children: ReactNode }) {
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState<TaskFilter>("all");
   const [categoryFilter, setCategoryFilter] = useState<number[]>([]);
+  const [tagFilter, setTagFilter] = useState<number[]>([]);
   const [titleFilter, setTitleFilter] = useState("");
   const { isAuthenticated } = useAuth();
 
@@ -66,6 +70,7 @@ export function TaskProvider({ children }: { children: ReactNode }) {
     try {
       const tasks = await taskRepository.findAll({
         categoryIds: categoryFilter.length > 0 ? categoryFilter : undefined,
+        tagIds: tagFilter.length > 0 ? tagFilter : undefined,
         title: titleFilter.trim() || undefined,
         complet:
           filter === "all" ? undefined : filter === "completed",
@@ -82,7 +87,7 @@ export function TaskProvider({ children }: { children: ReactNode }) {
     } finally {
       if (requestId === fetchRequestRef.current) setLoading(false);
     }
-  }, [categoryFilter, filter, titleFilter]);
+  }, [categoryFilter, filter, tagFilter, titleFilter]);
 
   useEffect(() => {
     if (!isAuthenticated) {
@@ -90,10 +95,11 @@ export function TaskProvider({ children }: { children: ReactNode }) {
       setItems([]);
       setLoading(false);
       if (categoryFilter.length > 0) setCategoryFilter([]);
+      if (tagFilter.length > 0) setTagFilter([]);
       return;
     }
     void fetchAll();
-  }, [categoryFilter, fetchAll, isAuthenticated]);
+  }, [categoryFilter, fetchAll, isAuthenticated, tagFilter]);
 
   const create = useCallback(
     async (payload: TaskCreateRequest): Promise<Task> => {
@@ -188,6 +194,8 @@ export function TaskProvider({ children }: { children: ReactNode }) {
       setFilter,
       categoryFilter,
       setCategoryFilter,
+      tagFilter,
+      setTagFilter,
       titleFilter,
       setTitleFilter,
       filteredItems,
@@ -204,6 +212,7 @@ export function TaskProvider({ children }: { children: ReactNode }) {
       filter,
       filteredItems,
       categoryFilter,
+      tagFilter,
       titleFilter,
     ],
   );

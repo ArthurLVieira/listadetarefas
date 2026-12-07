@@ -1,6 +1,8 @@
 import { TaskCategoryFilter } from "@/components/task/TaskCategoryFilter";
 import { TaskFilterBar } from "@/components/task/TaskFilterBar";
+import { TaskTagFilter } from "@/components/task/TaskTagFilter";
 import type { Category } from "@/models/Category";
+import type { Tag } from "@/models/Tag";
 import type { TaskFilter } from "@/types/api";
 import clsx from "clsx";
 import { ChevronDown, Search } from "lucide-react";
@@ -14,6 +16,9 @@ interface Props {
   categories: Category[];
   selectedCategoryIds: number[];
   onCategoryChange: (categoryIds: number[]) => void;
+  tags: Tag[];
+  selectedTagIds: number[];
+  onTagChange: (tagIds: number[]) => void;
 }
 
 export function TaskSearchFilter({
@@ -24,10 +29,15 @@ export function TaskSearchFilter({
   categories,
   selectedCategoryIds,
   onCategoryChange,
+  tags,
+  selectedTagIds,
+  onTagChange,
 }: Props) {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const activeFilters =
-    selectedCategoryIds.length + (filter === "all" ? 0 : 1);
+    selectedCategoryIds.length +
+    selectedTagIds.length +
+    (filter === "all" ? 0 : 1);
 
   return (
     <div className="space-y-2">
@@ -79,6 +89,11 @@ export function TaskSearchFilter({
               categories={categories}
               selectedIds={selectedCategoryIds}
               onChange={onCategoryChange}
+            />
+            <TaskTagFilter
+              tags={tags}
+              selectedIds={selectedTagIds}
+              onChange={onTagChange}
             />
           </div>
         )}

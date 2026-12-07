@@ -81,6 +81,7 @@ export interface TaskCreateRequest {
 
 export interface TaskSearchParams {
   categoryIds?: number[];
+  tagIds?: number[];
   title?: string;
   complet?: boolean;
 }

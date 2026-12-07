@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useCategory } from "@/hooks/useCategories";
 import { useTasks } from "@/hooks/useTask";
+import { useTags } from "@/hooks/useTags";
 import type { Task } from "@/models/Task";
 import type { TaskFormData } from "@/schemas/task.schema";
 import { ApiError } from "@/services/api-error";
@@ -34,6 +35,8 @@ export function TasksPage() {
     setFilter,
     categoryFilter,
     setCategoryFilter,
+    tagFilter,
+    setTagFilter,
     titleFilter,
     setTitleFilter,
     refetch,
@@ -43,6 +46,7 @@ export function TasksPage() {
     remove,
   } = useTasks();
   const { items: categories } = useCategory();
+  const { items: tags } = useTags();
 
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Task | null>(null);
@@ -149,7 +153,9 @@ export function TasksPage() {
         ? "Nada em aberto 🎉"
         : categoryFilter.length > 0
           ? "Nenhuma tarefa nestas categorias"
-          : undefined;
+          : tagFilter.length > 0
+            ? "Nenhuma tarefa com estas tags"
+            : undefined;
 
   return (
     <div className="max-w-2xl mx-auto px-4 lg:px-8 py-5 lg:py-6 space-y-4">
@@ -184,6 +190,9 @@ export function TasksPage() {
         categories={categories}
         selectedCategoryIds={categoryFilter}
         onCategoryChange={setCategoryFilter}
+        tags={tags}
+        selectedTagIds={tagFilter}
+        onTagChange={setTagFilter}
       />
 
       {error && <Alert message={error} />}
