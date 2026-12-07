@@ -96,6 +96,7 @@ export function TasksPage() {
       dueDate: data.dueDate ?? null,
       priorityId: data.priorityId,
       categoryId: data.categoryId,
+      tagIds: data.tagIds,
     };
     if (editing) {
       await update(editing.id, payload);

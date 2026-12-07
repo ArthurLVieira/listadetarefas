@@ -14,6 +14,12 @@ export interface TaskCategory {
   color: string | null;
 }
 
+export interface TaskTag {
+  id: number;
+  name: string;
+  color: string | null;
+}
+
 export interface RawTask extends RawEntity {
   title: string;
   description: string | null;
@@ -22,6 +28,7 @@ export interface RawTask extends RawEntity {
   dueDate: string | null;
   priority: TaskPriority;
   category: Category | null;
+  tags?: TaskTag[];
   position: number;
 
   overdue: boolean;
@@ -41,6 +48,7 @@ export class Task extends Entity<RawTask> {
   readonly dueDate: string | null;
   readonly priority: TaskPriority;
   readonly category: Category | null;
+  readonly tags: TaskTag[];
   readonly position: number;
 
   readonly overdue: boolean;
@@ -60,6 +68,7 @@ export class Task extends Entity<RawTask> {
     this.dueDate = raw.dueDate;
     this.priority = raw.priority;
     this.category = raw.category;
+    this.tags = raw.tags ?? [];
     this.position = raw.position;
     this.overdue = raw.overdue;
     this.dueToday = raw.dueToday;

@@ -10,6 +10,7 @@ export const taskSchema = z.object({
   dueDate: z.string().optional(),
   priorityId: z.number().int().positive(),
   categoryId: z.number().int().positive().nullable(),
+  tagIds: z.array(z.number().int().positive()),
 });
 
 export type TaskFormData = z.infer<typeof taskSchema>;

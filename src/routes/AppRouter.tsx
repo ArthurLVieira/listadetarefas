@@ -7,6 +7,7 @@ import { HomePage } from "@/pages/home/HomePage";
 import { CategoriesPage } from "@/pages/category/CategoriesPage";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { TasksPage } from "@/pages/task/TasksPage";
+import { TagsPage } from "@/pages/tag/TagsPage";
 
 export function AppRouter() {
   return (
@@ -20,6 +21,7 @@ export function AppRouter() {
           <Route element={<AppLayout />}>
             <Route path="/" element={<HomePage />} />
             <Route path="/categories" element={<CategoriesPage />} />
+            <Route path="/tags" element={<TagsPage />} />
             <Route path="/tasks" element={<TasksPage />} />
 
             <Route path="/home" element={<Navigate to="/" replace />} />

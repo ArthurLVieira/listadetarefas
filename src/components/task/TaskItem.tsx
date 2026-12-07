@@ -102,6 +102,13 @@ export function TaskItem({ task, onToggle, onEdit, onDelete }: Props) {
             </span>
           )}
 
+          {task.tags.map((tag) => (
+            <span key={tag.id} className="inline-flex items-center gap-1.5 text-[11px] text-neutral-700 rounded-full px-2 py-0.5 bg-neutral-100">
+              <span aria-hidden className="h-1.5 w-1.5 rounded-full shrink-0" style={{ backgroundColor: tag.color ?? "#A3A3A3" }} />
+              {tag.name}
+            </span>
+          ))}
+
           {task.dueDate && (
             <span
               className={clsx(

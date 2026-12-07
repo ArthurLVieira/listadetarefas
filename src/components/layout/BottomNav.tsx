@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { Home, ListTodo, Tag } from "lucide-react";
+import { Home, ListTodo, Tag, Tags } from "lucide-react";
 import { NavLink } from "react-router-dom";
 
 interface Props {
@@ -10,6 +10,7 @@ const NAV = [
   { to: "/", label: "Início", icon: Home, end: true },
   { to: "/tasks", label: "Tarefas", icon: ListTodo, end: false },
   { to: "/categories", label: "Categorias", icon: Tag, end: false },
+  { to: "/tags", label: "Tags", icon: Tags, end: false },
 ] as const;
 
 export function BottomNav({ className }: Props) {
@@ -23,7 +24,7 @@ export function BottomNav({ className }: Props) {
       )}
       aria-label="Navegação principal"
     >
-      <div className="grid grid-cols-3 max-w-md mx-auto px-2 py-2 gap-1">
+      <div className="grid grid-cols-4 max-w-md mx-auto px-2 py-2 gap-1">
         {NAV.map((item) => (
           <NavLink
             key={item.to}
